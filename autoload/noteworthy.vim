@@ -12,6 +12,7 @@ function! noteworthy#Init() abort
         \   'split_size': get(g:, 'noteworthy_split_size', ''),
         \   'vsplit_size': get(g:, 'noteworthy_vsplit_size', ''),
         \   'dynamic_libraries': get(g:, 'noteworthy_dynamic_libraries', {}),
+        \   'dynamic_library_patterns': get(g:, 'noteworthy_dynamic_library_patterns', []),
         \   'file_extension': get(g:, 'noteworthy_file_extension', 'md'),
         \   'ambiguous': get(g:, 'noteworthy_ambiguous'),
         \   'delimiter': get(g:, 'noteworthy_delimiter', '_'),
@@ -21,7 +22,7 @@ function! noteworthy#Init() abort
         \   'validate': function('s:Validate'),
         \   'file_name': function('s:GetFileName')
         \ }
-  if !empty(s:app.dynamic_libraries)
+  if !empty(s:app.dynamic_libraries) || !empty(s:app.dynamic_library_patterns)
     augroup noteworthy
       autocmd!
       autocmd VimEnter,BufRead,DirChanged * call <SID>HandleDynamicLibraries()
@@ -157,18 +158,36 @@ endfunction
 " PRIVATE API
 
 ""
+" Explicit project entries take priority over directory patterns.
+function! s:FindDynamicLibrary() abort
+  if has_key(s:app.dynamic_libraries, getcwd())
+    return s:app.dynamic_libraries[getcwd()]
+  endif
+  if empty(s:app.dynamic_library_patterns) | return v:null | endif
+
+  let l:dirs = glob('*/', 1, 1) + glob('.*/', 1, 1)
+  call filter(l:dirs, 'index([".", ".."], fnamemodify(v:val, ":h")) < 0')
+  call map(l:dirs, 'fnamemodify(v:val, ":p:h")')
+  for l:pattern in s:app.dynamic_library_patterns
+    let l:library = matchstr(l:dirs, '\v' . l:pattern)
+    if !empty(l:library) | return l:library | endif
+  endfor
+  return v:null
+endfunction
+
+""
 " Adds the dynamic library to the list of libraries. If preferred, will
 " automatically set current library to the dynamic library.
 function! s:HandleDynamicLibraries() abort
-  if has_key(s:app.dynamic_libraries, getcwd())
-    let s:app.libraries[s:app.dynamic_library_name] =
-          \ s:app.dynamic_libraries[getcwd()]
+  let l:library = s:FindDynamicLibrary()
+  if l:library isnot v:null
+    let s:app.libraries[s:app.dynamic_library_name] = l:library
     if s:app.prefer_dynamic
       let s:app.current_library = s:app.dynamic_library_name
     endif
   else
     if s:app.current_library == s:app.dynamic_library_name
-      unlet! s:app.current_library
+      let s:app.current_library = get(g:, 'noteworthy_default_library')
     endif
     if has_key(s:app.libraries, s:app.dynamic_library_name)
       unlet s:app.libraries[s:app.dynamic_library_name]

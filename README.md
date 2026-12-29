@@ -67,6 +67,18 @@ and always be able to open the relevant documentation with the same command.
 let g:noteworthy_dynamic_library_name = 'project'
 ```
 
+To find a library automatically, set `g:noteworthy_dynamic_library_patterns`.
+An exact entry in `g:noteworthy_dynamic_libraries` always wins. Otherwise,
+Noteworthy tries each very magic (`\v`) pattern in order against the full paths
+of the current directory's immediate subdirectories. The first match wins.
+
+```vim
+" Prefer notes, then look for documents, docs, or documentation.
+let g:noteworthy_dynamic_library_patterns = [
+      \ '\/notes$', '\/doc(uments|s|umentation)$'
+      \ ]
+```
+
 Because this library is not always available, it shouldn't be used as
 `g:noteworthy_default_library`. If you would like the dynamic library to be the
 default *when it's available*, you can set `g:noteworthy_prefer_dynamic` to
@@ -76,8 +88,9 @@ true.
 let g:noteworthy_prefer_dynamic = 1
 ```
 
-When set, any time a file is opened in, or the directory is changed to, a key in
-the dictionary, it will automatically be set as the default library.
+When set, opening a file or changing directories selects the dynamic library
+if one is available. Leaving it for a project without a match restores the
+default library.
 
 #### Header generation
 The plugin can automatically generate a title for new notes. If you call `:Note

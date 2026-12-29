@@ -24,6 +24,7 @@ Setup ........................................ |noteworthy-setup|
   Identifying your notes libraries ........... |g:noteworthy_libraries|
   Setting a default library .................. |g:noteworthy_default_library|
   Setting project-specific libraries ......... |g:noteworthy_dynamic_libraries|
+  Detect a library by pattern .......... |g:noteworthy_dynamic_library_patterns|
   Change name of dynamic library ............. |g:noteworthy_dynamic_library_name|
   Prefer dynamic libraries when available .... |g:noteworthy_prefer_dynamic|
   Setting file extension for notes ........... |g:noteworthy_file_ext|
@@ -95,6 +96,17 @@ that library will be accessible with the name "dynamic".
     :NoteLibrary dynamic
 <
 
+                                         *g:noteworthy_dynamic_library_patterns*
+If there is no exact entry in |g:noteworthy_dynamic_libraries|, try these
+|/\v| patterns in order against the full paths of the current directory's
+immediate subdirectories. The first match wins. By default the list is empty.
+>
+    let g:noteworthy_dynamic_library_patterns = [
+          \ '\/notes$', '\/doc(uments|s|umentation)$'
+          \ ]
+<
+This prefers notes over documents, docs, or documentation.
+
                                              *g:noteworthy_dynamic_library_name*
 This option can be used to change the "dynamic" library name to a different
 name. For example, the following would make the dynamic library name, "project".
@@ -109,8 +121,9 @@ default when it's available, you can set this option to true.
 >
     let g:noteworthy_prefer_dynamic = 1
 <
-When set, any time a file is opened in, or the directory is changed to, a key in
-the dictionary, it will automatically be set as the default library.
+When set, opening a file or changing directories selects the dynamic library
+if one is available. Leaving it for a project without a match restores the
+default library.
 
 
                                                          *g:noteworthy_file_ext*

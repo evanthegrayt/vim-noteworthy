@@ -57,7 +57,7 @@ function! noteworthy#Open(command, file, range, line1, line2) abort
   endif
   if !isdirectory(l:basedir) | call mkdir(l:basedir, 'p') | endif
   call s:OpenFile(l:file, a:command)
-  if s:app.use_header && getfsize(l:file) <= 0
+  if s:app.use_header && !&modified && getfsize(l:file) <= 0
     let l:func = exists('*NoteworthyHeader') ? 'NoteworthyHeader' : 's:Header'
     call append(0, call(l:func, [l:title, l:file]))
   endif
@@ -65,6 +65,17 @@ function! noteworthy#Open(command, file, range, line1, line2) abort
     let l:last_line = trim(getline(line('$'))) == '' ? line('$') - 1 : line('$')
     call append(l:last_line, l:lines)
   endif
+endfunction
+
+""
+" Preview a note, returning to the original window after adding any text.
+function! noteworthy#Preview(file, range, line1, line2) abort
+  let l:origin = win_getid()
+  try
+    call noteworthy#Open('pedit', a:file, a:range, a:line1, a:line2)
+  finally
+    call win_gotoid(l:origin)
+  endtry
 endfunction
 
 ""
@@ -177,6 +188,14 @@ function! s:HandleDynamicLibraries() abort
 endfunction
 
 function! s:OpenFile(filename, command) abort
+  if a:command ==# 'pedit'
+    let l:win_num = bufwinnr(a:filename)
+    if l:win_num == -1 || !getwinvar(l:win_num, '&previewwindow')
+      execute 'pedit' fnameescape(a:filename)
+    endif
+    wincmd P
+    return
+  endif
   if !bufexists(a:filename) || a:command =~# 'split'
     execute get(s:app, a:command . '_size', '') . a:command a:filename
     return

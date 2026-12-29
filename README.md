@@ -208,6 +208,10 @@ Note that `:Snote`, `:Vnote`, and `:Tnote` commands also exist. They behave the
 same as `:Note`, except they open the note in a split, vertical split, and new
 tab, respectively.
 
+Use `:Pnote SUBJECT` to open a note in Vim's preview window without leaving
+your current window. Like `:Note`, it accepts a range to append to the note.
+Use `CTRL-W P` to enter the preview window or `:pclose` to close it.
+
 #### Searching the Current Library
 You can search for a pattern in the current note library with the `:NoteSearch`
 command, and the matches will be placed into the quickfix list. Note that if

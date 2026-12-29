@@ -17,6 +17,9 @@ command! -range=0 -nargs=1 -complete=custom,noteworthy#Completion Snote
 command! -range=0 -nargs=1 -complete=custom,noteworthy#Completion Tnote
       \ call noteworthy#Open('tabedit', <f-args>, <range>, <line1>, <line2>)
 
+command! -range=0 -nargs=1 -complete=custom,noteworthy#Completion Pnote
+      \ call noteworthy#Preview(<f-args>, <range>, <line1>, <line2>)
+
 command! -bang -nargs=? -complete=custom,noteworthy#LibraryCompletion NoteLibrary
       \ call noteworthy#Library(<bang>0, <f-args>)
 

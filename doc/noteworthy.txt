@@ -41,6 +41,7 @@ Commands ..................................... |noteworthy-commands|
   Create or open a note in a split ........... |:Snote|
   Create or open a note in a vertical split .. |:Vnote|
   Create or open a note in a new tab ......... |:Tnote|
+  Preview a note ............................. |:Pnote|
   Search the current library ................. |:NoteSearch|
   List or change library ..................... |:NoteLibrary|
   List or change the current note extension .. |:NoteExtension|
@@ -264,6 +265,12 @@ COMMANDS                                                   *noteworthy-commands*
 :[{range}]Tnote {topic} [{, ...}]
                             Same as |:Note|, but opens in new tab.
 
+                                                                        *:Pnote*
+:[{range}]Pnote {topic}
+                            Same as |:Note|, but opens the note in the
+                            |preview-window| and keeps the current window
+                            active. Use |CTRL-W_P| to enter the preview or
+                            |:pclose| to close it.
 
                                                                    *:NoteSearch*
 :NoteSearch {pattern} [{subdirectory}]
